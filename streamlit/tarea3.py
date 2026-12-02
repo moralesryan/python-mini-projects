@@ -1,4 +1,6 @@
 import streamlit as st
+import pandas as pd
+import os
 
 
 opcion = st.sidebar.radio(
@@ -7,21 +9,54 @@ opcion = st.sidebar.radio(
 )
 
 if opcion == "Registrar":
-    st.title("Registrarse")
-    st.write("Por favor ingrese su nombre, ID de Estudiante y correo electrónico ")
-    #form
-    with st.form("registration_form", clear_on_submit=True):
-        nombre = st.text_input("Nombre: ")
-        id = st.text_input("ID de Estudiante: ")
-        correo = st.text_input("Correo electrónico: ")
+        st.title("Registrar un libro")
+        st.write("Por favor ingrese el nombre del libro que desea vender, el autor del libro y estado del libro ")
+        #form
+        with st.form("registration_form", clear_on_submit=True):
+            titulo = st.text_input("Título del Libro: ")
+            autor = st.text_input("Autor del Libro: ")
+            estado = st.selectbox("Estado del Libro:", ["Verde", "Amarillo", "Rojo"])
+            st.write("Verde = En perfecto estado")
+            st.write("Amarillo = En buen estado")
+            st.write("Rojo = Estado defectuoso")
 
-        submit = st.form_submit_button("Submit")
-        #error handlers
-        if submit: 
-            if not nombre or not id or not correo:
-                st.error("Por favor ingrese su información completa.")
-            elif id != int:
-                st.error("Formato inválido! Su ID debe ser una secuencia numeral de 9 dígitos.")
-            else: 
-                st.success(f"Se ha registrado correctamente! Bienvenido/a {nombre} a la Biblioteca virtual! ")
 
+            submit = st.form_submit_button("Submit")
+            #guardar la data en txt file
+
+            #error handlers
+            if submit: 
+                if not titulo or not autor or not estado:
+                    st.error("Por favor ingrese su información completa.")
+                else: 
+                    with open("libros_en_venta.txt", "a", encoding="utf-8") as f:
+                        f.write(f"{titulo}|{autor}|{estado}\n")
+                    st.success(f"Se ha registrado el libro que desea vender")
+
+
+
+
+elif opcion == "Consultar":
+    st.title("Libros en venta")
+
+    if not os.path.exists("libros_en_venta.txt"):   
+         st.info("Todavía no hay libros registrados! ")
+
+    else:
+        libros = []
+        with open("libros_en_venta.txt", "r", encoding="utf-8") as f:
+            for linea in f:
+                partes = linea.strip().split("|")
+                if len(partes) == 3:
+                    libros.append({
+                        "Título": partes[0],
+                        "Autor": partes[1],
+                        "Estado": partes[2]
+                    })
+
+        if libros: 
+            df = pd.DataFrame(libros)
+            st.dataframe(df, hide_index=True)
+
+        else: 
+            st.info("Todavía no hay libros registrados! ")
