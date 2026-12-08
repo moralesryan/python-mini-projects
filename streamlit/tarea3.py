@@ -15,6 +15,7 @@ if opcion == "Registrar":
         with st.form("registration_form", clear_on_submit=True):
             titulo = st.text_input("Título del Libro: ")
             autor = st.text_input("Autor del Libro: ")
+            precio = st.number_input("Precio: ")
             estado = st.selectbox("Estado del Libro:", ["Verde", "Amarillo", "Rojo"])
             st.write("Verde = En perfecto estado")
             st.write("Amarillo = En buen estado")
@@ -26,11 +27,11 @@ if opcion == "Registrar":
 
             #error handlers
             if submit: 
-                if not titulo or not autor or not estado:
+                if not titulo or not autor or not precio or not estado:
                     st.error("Por favor ingrese su información completa.")
                 else: 
                     with open("libros_en_venta.txt", "a", encoding="utf-8") as f:
-                        f.write(f"{titulo}|{autor}|{estado}\n")
+                        f.write(f"{titulo}|{autor}|{precio}|{estado}\n")
                     st.success(f"Se ha registrado el libro que desea vender")
 
 
@@ -47,11 +48,12 @@ elif opcion == "Consultar":
         with open("libros_en_venta.txt", "r", encoding="utf-8") as f:
             for linea in f:
                 partes = linea.strip().split("|")
-                if len(partes) == 3:
+                if len(partes) == 4:
                     libros.append({
                         "Título": partes[0],
                         "Autor": partes[1],
-                        "Estado": partes[2]
+                        "Precio": partes[2],
+                        "Estado": partes[3]
                     })
 
         if libros: 
