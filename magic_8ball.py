@@ -17,8 +17,8 @@ question = input("What do you wanna know? ")
 #14-1 = 13 indexes
 
 if question:
-    random_reponse = random.randint(0, 13)
-    print(responses[random_reponse])
+    random_response = random.randint(0, 13) #UPDATE THE RANDINT IF YOU ADD MORE RESPONSES!
+    print(responses[random_response])
 else:
     print("Oh man you're so boring! Anyway come back soon!")
 
